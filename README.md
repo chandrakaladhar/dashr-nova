@@ -20,20 +20,20 @@ src/                       all application code (imported as @/...)
     api/ready              readiness: the database is reachable
     api/dependencies       status of every dependency (used by helm test)
     api/projects           create a project (202; provisioning runs in the background)
-    api/reports            example route authorized by OPA
+    api/reports            example authorized route
     projects/              project list, new project form, project status page
   lib/                     domain layer: every entry point goes through it
     config.ts              the configuration contract, validated at startup
-    projects.ts            create/read projects: validation, OPA, transaction, outbox
+    projects.ts            create/read projects: validation, rules, transaction, outbox
     auth.ts, session.ts    current user (dev stub until a login exists)
-    policy.ts, opa.ts      OPA decisions (fail closed)
+    rules.ts               authorization and business rules (deny by default)
     outbox.ts              transactional outbox for starting workflows
     provisioning/          service catalog and the provisioner contract (TypeScript side)
     temporal/              Temporal client and names shared with workflows
   orchestrator/            the orchestrator worker process (npm run worker)
     worker.ts              entry point: registers workflows and activities, runs the outbox sweeper
     workflows/             project provisioning workflow (deterministic sandbox)
-    activities/            the workflow's DB/OPA steps
+    activities/            the workflow's DB and rule steps
   instrumentation.ts       fails the pod at startup if configuration is invalid
 db/migrations/             SQL schema
 public/                    static files (Next.js serves them from the top level)
@@ -46,7 +46,7 @@ Every file, what it is for and which process runs it: [`CATALOG.md`](CATALOG.md)
 
 ## Configuration contract
 
-The app depends on PostgreSQL, Temporal and OPA, but knows nothing about where
+The app depends on PostgreSQL and Temporal, but knows nothing about where
 they run. It reads environment variables at runtime, and the chart maps its
 values onto them:
 
@@ -54,7 +54,6 @@ values onto them:
 |---|---|---|
 | `DATABASE_URL` | `database.existingSecret`/`existingSecretKey`, or `database.url` | Yes |
 | `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE` | `temporal.address`, `temporal.namespace` | When `temporal.enabled` |
-| `OPA_URL`, `OPA_POLICY_PATH` | `opa.url`, `opa.policyPath` | When `opa.enabled` |
 
 Validation happens three times, each catching problems earlier for a
 different audience:
@@ -81,13 +80,13 @@ npm run dev
 reads; `.env.local` holds your real values and is git-ignored. In Kubernetes
 none of these files are used: the chart sets the environment.
 
-- `TEMPORAL_ENABLED` and `OPA_ENABLED` **default to `true`**, which makes
-  `TEMPORAL_ADDRESS` and `OPA_URL` required. The example sets both to `false`
-  so the app starts with only a database.
+- `TEMPORAL_ENABLED` **defaults to `true`**, which makes `TEMPORAL_ADDRESS`
+  required. The example sets it to `false` so the app starts with only a
+  database.
 - `APP_ENV` is **required** (`local`, `development`, `staging`, `production`).
   Only `local` and `development` accept development identities.
-- `DB_POOL_MAX`, `TEMPORAL_NAMESPACE` (`default`) and `OPA_POLICY_PATH` have
-  defaults and can be left out.
+- `DB_POOL_MAX` and `TEMPORAL_NAMESPACE` (`default`) have defaults and can be
+  left out.
 - If startup fails, the error lists every invalid variable at once.
 
 **Against the local cluster's services.** Port-forward them (one per terminal)
@@ -96,15 +95,12 @@ and point `.env.local` at localhost:
 ```bash
 kubectl -n database port-forward svc/platform-pg-rw 5432:5432
 kubectl -n temporal port-forward svc/temporal-frontend 7233:7233
-kubectl -n policy   port-forward svc/opa 8181:8181
 ```
 
 ```bash
 DATABASE_URL=postgresql://dashr_nova:<password>@localhost:5432/dashr_nova
 TEMPORAL_ENABLED=true
 TEMPORAL_ADDRESS=localhost:7233
-OPA_ENABLED=true
-OPA_URL=http://localhost:8181
 ```
 
 Get the password with `bao kv get -field=password kv/dashr-nova/db` (OpenBao
@@ -152,11 +148,11 @@ Build tips:
 - **`ErrImageNeverPull`** on the pod means the tag in dashr-nova-deploy is not
   on the node yet: build or load that exact tag, then delete the pod.
 
-## Authorization (OPA)
+## Authorization
 
-Routes ask the platform's OPA service for each decision; the rules live in
-dashr-platform-gitops (`platform/opa/policies/dashr-authz.rego`), so changing
-who may do what is a policy commit, not an app release.
+Routes ask `src/lib/rules.ts` for each decision: platform admins may do
+anything, researchers may read and create projects. Changing who may do what
+is a code change, tested and released with the app.
 
 ```ts
 import { authorize, getCurrentUser } from "@/lib/auth";
@@ -168,8 +164,7 @@ export async function GET(request: Request) {
 }
 ```
 
-OPA receives `{"input": {"user": {"id", "roles"}, "action", "resource"}}`.
-Any OPA error denies (fail closed).
+Anything the rules don't allow is denied.
 
 There is no login yet. Until there is, `getCurrentUser` accepts roles from an
 `x-dev-roles` header **only when `APP_ENV` is `local` or `development`**; in

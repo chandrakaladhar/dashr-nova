@@ -1,19 +1,19 @@
 # Access control
 
 - **Prefix:** REQ-AUTHZ
-- **Owner:** dashr-nova (enforcement); rules in dashr-nova-policies
-- **Code:** `src/lib/auth.ts`, `src/lib/session.ts`, `src/lib/context.ts`, `src/lib/policy.ts`, `src/lib/opa.ts`
+- **Owner:** dashr-nova
+- **Code:** `src/lib/auth.ts`, `src/lib/session.ts`, `src/lib/context.ts`, `src/lib/rules.ts`
 
 Who is calling, and whether they may do what they ask. Identity is a
-development stub until a real login exists; decisions come from OPA.
+development stub until a real login exists; decisions come from the app's rules.
 
 ## Requirements
 
-### REQ-AUTHZ-001: Decisions come from the policy service and fail closed
-When an action needs authorization, the system shall ask the policy service, and if the service cannot be reached, errors, or gives no decision, the system shall not perform the action.
+### REQ-AUTHZ-001: Decisions come from the rules and deny by default
+When an action needs authorization, the system shall decide it with its rules, and shall not perform any action the rules don't allow. (Changed 2026-12-10: was a policy service, OPA, failing closed.)
 
-#### Scenario: policy service down
-- **Given** the policy service is unreachable
+#### Scenario: no rule allows it
+- **Given** a user with no role the rules recognise
 - **When** a protected action is requested
 - **Then** the action is not performed
 

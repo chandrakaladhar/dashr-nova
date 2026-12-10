@@ -56,7 +56,7 @@ reject it with 422 and list every violated rule ID.
 - **One behavior per requirement**, written as EARS: *When* trigger / *While* state / *If* unwanted condition, *the system shall* response.
 - **At least one scenario each**, concrete enough to be a test.
 - **Say what, not how**: no table names or function names in capabilities; those belong in `design.md`.
-- **Policy rule codes** (PRJ-ETHICS-REQUIRED, from dashr-nova-policies) may appear in requirements; the rules themselves are specified in that repo.
+- **Policy rule codes** (PRJ-ETHICS-REQUIRED, from `src/lib/rules.ts`) may appear in requirements.
 
 ## Traceability
 
@@ -77,7 +77,7 @@ no test references yet.
 |---|---|
 | HTTP API | `specs/contracts/openapi.yaml` |
 | Workflow contracts (orchestrator ↔ provisioners) | `dashr-provisioning-common/contracts` |
-| Policy decisions (input/output, rule IDs) | `dashr-nova-policies` |
+| Policy decisions (rule IDs) | `src/lib/rules.ts` |
 | Database schema | `db/migrations/` |
 | Deployment configuration | `charts/dashr-nova/values.schema.json` |
 

@@ -1,5 +1,5 @@
 ## @section Dependencies
-## dashr-nova needs PostgreSQL, and uses Temporal and OPA when enabled.
+## dashr-nova needs PostgreSQL, and uses Temporal when enabled.
 ## Each dependency can be given directly (quick trials) or by reference to an
 ## existing Secret (recommended). The chart refuses to install, with a message
 ## naming the missing value, if a required dependency is not configured.
@@ -22,14 +22,6 @@ temporal:
   address: ""
   ## @param temporal.namespace Temporal namespace this app uses
   namespace: default
-
-opa:
-  ## @param opa.enabled Use OPA for authorization decisions
-  enabled: true
-  ## @param opa.url Base URL of the OPA REST API, e.g. http://opa:8181 (required when enabled)
-  url: ""
-  ## @param opa.policyPath Decision path queried at /v1/data/<policyPath>
-  policyPath: dashr/authz/allow
 
 ## @section Image
 

@@ -105,7 +105,7 @@ paths:
       tags: [projects]
       summary: Create a project and start provisioning it
       operationId: createProject
-      x-requirements: [REQ-PRJ-001, REQ-PRJ-002, REQ-PRJ-003, REQ-PRJ-004, REQ-PRJ-005, REQ-PRJ-006, REQ-PRJ-007, REQ-PRJ-008, REQ-PRJ-009]
+      x-requirements: [REQ-PRJ-001, REQ-PRJ-002, REQ-PRJ-003, REQ-PRJ-004, REQ-PRJ-005, REQ-PRJ-006, REQ-PRJ-007, REQ-PRJ-008]
       security: [{ devRoles: [], devUser: [] }]
       requestBody:
         required: true
@@ -211,7 +211,6 @@ paths:
                   ok: { type: boolean }
                   database: { $ref: "#/components/schemas/DependencyStatus" }
                   temporal: { $ref: "#/components/schemas/DependencyStatus" }
-                  opa: { $ref: "#/components/schemas/DependencyStatus" }
         "503":
           description: An enabled dependency is unreachable
           content: *depsBody

@@ -10,5 +10,3 @@ database:
   url: postgresql://dashr_nova:change-me@postgres.example.svc:5432/dashr_nova
 temporal:
   enabled: false
-opa:
-  enabled: false

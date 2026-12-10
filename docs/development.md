@@ -37,7 +37,7 @@ Image builds take it as `CORP_CA_FILE` (see the README, "Release to the local cl
 
 ## 2. Run the app (database only)
 
-The quickest start: the web app with a Postgres database, Temporal and OPA off.
+The quickest start: the web app with a Postgres database and Temporal off.
 
 ```bash
 npm install
@@ -53,19 +53,18 @@ npm run dev                         # http://localhost:3000
 - With `APP_ENV=local` the projects pages show a **dev identity switcher**: pick
   a user and roles to act as. API calls take the `x-dev-user` and `x-dev-roles`
   headers instead. Neither works in staging or production.
-- With OPA off, authorization fails closed: protected routes deny, and
-  creating a project answers 503 because its policy check cannot run.
-  Provisioning needs Temporal. For either, use section 3.
+- Authorization and the project rules run in the app (`src/lib/rules.ts`), so
+  creating a project works here. Provisioning needs Temporal: use section 3.
 
 ## 3. Run everything (local cluster)
 
-The platform (Postgres, Temporal, OPA, Flux) runs in a local Kubernetes
+The platform (Postgres, Temporal, Flux) runs in a local Kubernetes
 cluster set up by **dashr-platform-gitops**. Follow its README first.
 
 Then either:
 
 - **Run the app on your machine against the cluster's services.** Port-forward
-  Postgres, Temporal and OPA and point `.env.local` at them (README,
+  Postgres and Temporal and point `.env.local` at them (README,
   "Against the local cluster's services"). Start the worker in a second terminal:
   ```bash
   npx tsx --env-file=.env.local src/orchestrator/worker.ts
@@ -274,7 +273,7 @@ the other runs `/spec-design`. Avoid having both edit the same files at the same
 | CI fails at "Install dependencies": `npm ci … not in sync` | lock written by a newer npm | `npx npm@10 install --package-lock-only`, commit |
 | `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, `x509: … unknown authority` | TLS-inspecting proxy | section 1, Zscaler |
 | App exits at start with "configuration is invalid" | missing or bad env var | the message names each one; compare with `.env.example` |
-| Every protected action is denied, or creating a project answers 503 | OPA off or unreachable, or no dev roles set | OPA fails closed by design; check `OPA_ENABLED` and `OPA_URL`, pick roles in the switcher |
+| Every protected action is denied | no dev roles set | pick roles in the switcher (`researcher` or `platform-admin`) |
 | Project stays "provisioning" | worker not running, or Temporal unreachable | start the worker (section 3); its outbox sweeper starts pending workflows every 15 s |
 | `ErrImageNeverPull` in the cluster | that image tag is not on the node | build that exact tag with `build-local.sh`, delete the pod |
 | `spec:check` fails | an ID, scenario or task is missing or wrong | the message names the file and the requirement |

@@ -1,9 +1,8 @@
 import { authorize, getCurrentUser } from "@/lib/auth";
 
-// Example of a route protected by OPA. The decision comes from package
-// dashr/authz in dashr-nova-policies (policy/dashr/authz/authz.rego): researchers
-// may read, platform admins may do anything. Replace the sample data with the
-// real query.
+// Example of a protected route. The decision comes from lib/rules.ts:
+// researchers may read, platform admins may do anything. Replace the sample
+// data with the real query.
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {

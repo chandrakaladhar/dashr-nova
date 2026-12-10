@@ -22,8 +22,3 @@ export function contextFromRequest(request: Request): RequestContext | null {
     env: getConfig().APP_ENV,
   };
 }
-
-/** The "context" part of every OPA input. */
-export function policyContext(ctx: RequestContext) {
-  return { env: ctx.env, request_id: ctx.requestId };
-}

@@ -16,7 +16,6 @@ export default async function Home() {
   const rows: [string, DependencyStatus][] = [
     ["Database", deps.database],
     ["Temporal", deps.temporal],
-    ["Policy service (OPA)", deps.opa],
   ];
   return (
     <main className="shell">
@@ -25,10 +24,14 @@ export default async function Home() {
         The deployment is running. <a href="/projects">Projects</a>
       </p>
       <dl className="facts">
-        <dt>Version</dt>
-        <dd>{config.APP_VERSION}</dd>
-        <dt>Environment</dt>
-        <dd>{config.APP_ENV}</dd>
+        <div className="row">
+          <dt>Version</dt>
+          <dd>{config.APP_VERSION}</dd>
+        </div>
+        <div className="row">
+          <dt>Environment</dt>
+          <dd>{config.APP_ENV}</dd>
+        </div>
         {rows.map(([name, status]) => (
           <div key={name} className="row">
             <dt>{name}</dt>

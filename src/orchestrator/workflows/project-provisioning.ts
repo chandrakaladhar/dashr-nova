@@ -2,7 +2,7 @@
 // (Python workers, dashr-provisioners/) decide HOW; they are started as child
 // workflows by name on their own task queues.
 //
-//   member checkpoint (OPA)
+//   member checkpoint (lib/rules.ts)
 //   stage 0  project-entitlement.provision → AD groups      required
 //   stage 1+ <service>.provision, parallel within a stage    best effort
 //   then     wait for blocked members; on acceptance re-sync access
@@ -170,7 +170,7 @@ export async function projectProvisioning(projectId: string): Promise<Provisioni
   return { status, services, members };
 }
 
-/** OPA membership checkpoint for `userIds`; updates the eligible/waiting sets and statuses. */
+/** Membership checkpoint for `userIds`; updates the eligible/waiting sets and statuses. */
 async function checkMembers(
   projectId: string,
   userIds: string[],

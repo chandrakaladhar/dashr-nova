@@ -49,7 +49,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       </p>
       <div className="heading">
         <h1>{project.name}</h1>
-        <StatusBadge status={project.status} />
+        {/* Polite live region: AutoRefresh re-renders this page while provisioning
+            runs, so screen readers hear the status when it changes. */}
+        <span aria-live="polite" aria-atomic="true">
+          <span className="visually-hidden">Project status: </span>
+          <StatusBadge status={project.status} />
+        </span>
       </div>
       {project.description && <p className="lede">{project.description}</p>}
 
@@ -88,7 +93,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             <th>User</th>
             <th>Role</th>
             <th>Status</th>
-            <th />
+            <th>
+              <span className="visually-hidden">Actions</span>
+            </th>
           </tr>
         </thead>
         <tbody>

@@ -7,6 +7,13 @@ The chart's values are its public interface. Versioning:
 - **Minor**: a new optional value or optional dependency with a safe default.
 - **Patch**: template fixes with no change to the values contract.
 
+## 2.0.0
+
+- **Removed `opa`** (`opa.enabled`, `opa.url`, `opa.policyPath`) and the
+  `OPA_*` environment variables. Authorization and business rules are decided
+  in the app (`src/lib/rules.ts`); there is no policy service. Remove `opa:`
+  from your values; the chart ignores it.
+
 ## 1.0.0
 
 - Explicit dependency contract: `database` (existingSecret or url),

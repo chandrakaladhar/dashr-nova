@@ -1,13 +1,40 @@
+/* Colour tokens. Every text/background pair meets WCAG 2.2 AA (4.5:1 text,
+   3:1 for control borders and the focus ring) in both themes; checked by
+   `npm run a11y:contrast` (scripts/a11y-contrast.mjs), which reads this block.
+   Change a colour here, then run it. --line is for decorative dividers only;
+   form controls use --control. */
 :root {
-  --ink: #1d2a33;
-  --paper: #f6f8f9;
-  --muted: #5b6b75;
-  --good: #1f7a4d;
-  --warn: #9a5b00;
+  --ink: #1a2733;        /* text */
+  --paper: #f7f9fb;      /* page background */
+  --field: #ffffff;      /* input background */
+  --muted: #4f5d6b;      /* secondary text */
+  --primary: #1d4f91;    /* links, primary buttons */
+  --on-primary: #ffffff; /* text on --primary */
+  --control: #7b8794;    /* input, select, checkbox borders */
+  --line: #dde3e9;       /* decorative dividers (exempt from contrast) */
+  --focus: #1d4f91;      /* keyboard focus ring */
+  --good: #146c43;
+  --warn: #8a4f00;
+  --bad: #a61b1b;
+  --busy: #1d4f91;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --ink: #e4ecf0; --paper: #142027; --muted: #9db0bb; --good: #6fd3a0; --warn: #f0b45c; }
+  :root {
+    --ink: #e6edf3;
+    --paper: #0f1a22;
+    --field: #16232d;
+    --muted: #a7b6c2;
+    --primary: #8db9ff;
+    --on-primary: #0f1a22;
+    --control: #6f8291;
+    --line: #26343f;
+    --focus: #8db9ff;
+    --good: #5cd39a;
+    --warn: #f2b45a;
+    --bad: #ff8f85;
+    --busy: #8db9ff;
+  }
 }
 * { box-sizing: border-box; }
 body {
@@ -27,12 +54,20 @@ h1 { font-size: 2.5rem; margin: 0 0 0.5rem; letter-spacing: -0.01em; }
 .warn { color: var(--warn); }
 .facts .row { display: contents; }
 
-/* --- projects -------------------------------------------------------------- */
-:root { --line: #d5dde2; --bad: #b3261e; --busy: #1f5fa8; --field: #ffffff; }
-@media (prefers-color-scheme: dark) {
-  :root { --line: #2c3c46; --bad: #ff8a80; --busy: #8ab8f0; --field: #1b2a33; }
+/* --- accessibility helpers ------------------------------------------------- */
+/* Visible keyboard focus on everything focusable (WCAG 2.4.7, 2.4.11). */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+/* Text for screen readers only, e.g. a header for an actions column. */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-a { color: var(--busy); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* --- projects -------------------------------------------------------------- */
+a { color: var(--primary); text-underline-offset: 0.15em; }
 h2 { font-size: 1.15rem; margin: 2.5rem 0 0.75rem; }
 code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.85em; }
 .shell.wide { max-width: 56rem; }
@@ -44,15 +79,20 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.85em
 
 button, .button {
   font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
-  background: var(--ink); color: var(--paper); border: 0; border-radius: 6px; padding: 0.5rem 1rem;
+  background: var(--primary); color: var(--on-primary); border: 0; border-radius: 6px; padding: 0.5rem 1rem;
 }
-button:disabled { opacity: 0.6; cursor: progress; }
+/* Disabled controls are exempt from contrast rules; keep them readable anyway. */
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+button[aria-busy="true"] { cursor: progress; }
 button.small { font-size: 0.85rem; padding: 0.25rem 0.6rem; }
 input, select, textarea {
   font: inherit; color: var(--ink); background: var(--field);
-  border: 1px solid var(--line); border-radius: 6px; padding: 0.45rem 0.6rem; width: 100%;
+  border: 1px solid var(--control); border-radius: 6px; padding: 0.45rem 0.6rem; width: 100%;
 }
-input[type="checkbox"] { width: auto; }
+input[type="checkbox"] { width: auto; accent-color: var(--primary); }
+::placeholder { color: var(--muted); opacity: 1; } /* browser default greys can fall below 4.5:1 */
+[aria-invalid="true"] { border-color: var(--bad); border-width: 2px; }
+.required { color: var(--bad); font-weight: 700; }
 
 .identity {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
@@ -64,8 +104,10 @@ input[type="checkbox"] { width: auto; }
 .tag { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--warn); font-weight: 700; }
 
 .form { display: grid; gap: 1.1rem; }
+.form .field { display: grid; gap: 0.3rem; }
 .form label { display: grid; gap: 0.3rem; font-weight: 600; }
-.form label .muted { font-weight: 400; }
+.form .field > label { display: block; }
+.form .field > .muted { font-size: 0.9rem; }
 .form fieldset { border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.9rem 0.8rem; margin: 0; }
 .form legend { font-weight: 600; padding: 0 0.3rem; }
 .checks { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }

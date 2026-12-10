@@ -10,7 +10,7 @@ fourth. Checks in route middleware would leave the others unprotected.
 
 ## Decision
 Every protected operation is a domain function in `lib/` taking a
-`RequestContext` (who, request ID, environment). It validates, asks OPA,
+`RequestContext` (who, request ID, environment). It validates, applies the rules (`lib/rules.ts`),
 and touches data. Entry points only build the context and translate results
 (404/403/redirect/error state).
 

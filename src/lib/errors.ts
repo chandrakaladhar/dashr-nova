@@ -62,7 +62,7 @@ export class PolicyViolation extends DomainError {
   }
 }
 
-/** 503: a dependency (OPA, database) could not answer. Never treated as allow. */
+/** 503: a dependency (database, Temporal) could not answer. Never treated as allow. */
 export class DependencyUnavailable extends DomainError {
   constructor(dependency: string, cause?: unknown) {
     super(503, "unavailable", `${dependency} is unavailable`);

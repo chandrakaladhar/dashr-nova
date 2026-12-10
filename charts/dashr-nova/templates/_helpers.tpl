@@ -66,14 +66,6 @@ Fails the install with a message saying what to set if a dependency is missing.
 - name: TEMPORAL_NAMESPACE
   value: {{ .Values.temporal.namespace | quote }}
 {{- end }}
-- name: OPA_ENABLED
-  value: {{ .Values.opa.enabled | quote }}
-{{- if .Values.opa.enabled }}
-- name: OPA_URL
-  value: {{ required "\n\nopa.url is required when opa.enabled=true.\nSet it to the OPA REST API base URL (e.g. http://opa:8181), or set opa.enabled=false." .Values.opa.url | quote }}
-- name: OPA_POLICY_PATH
-  value: {{ .Values.opa.policyPath | quote }}
-{{- end }}
 {{- end -}}
 
 {{- define "dashr-nova.env" -}}
@@ -98,10 +90,5 @@ PostgreSQL : database.url (given directly; use existingSecret outside dev)
 Temporal   : {{ .Values.temporal.address }} (namespace {{ .Values.temporal.namespace }})
 {{- else -}}
 Temporal   : disabled
-{{- end }}
-{{ if .Values.opa.enabled -}}
-OPA        : {{ .Values.opa.url }}/v1/data/{{ .Values.opa.policyPath }}
-{{- else -}}
-OPA        : disabled
 {{- end }}
 {{- end -}}

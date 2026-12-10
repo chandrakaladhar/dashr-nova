@@ -1,21 +1,13 @@
 import { getPool } from "../../lib/db";
-import { evaluate } from "../../lib/policy";
+import { memberProvisionDecision, type EligibilityDecision, type MemberFacts } from "../../lib/rules";
 import { SERVICES, buildStages, type ServiceName } from "../../lib/provisioning/catalog";
 import type { MemberStatus, ProjectStatus, ProvisioningPlan, ServiceStatus, StepStatus } from "../../lib/temporal/shared";
 
-// Orchestrator activities: the dashr-nova database and OPA. Provisioning in
+// Orchestrator activities: the dashr-nova database and the app's rules. Provisioning in
 // other systems happens in the provisioners (child workflows), never here.
 // Each activity is idempotent: Temporal may run it again after a failure.
 
-export interface MemberFacts {
-  id: string;
-  accepted_terms: string[];
-}
-
-export interface EligibilityDecision {
-  eligible: string[];
-  blocked: Record<string, string[]>; // userId -> rule IDs
-}
+export type { EligibilityDecision, MemberFacts };
 
 /** The plan for this run: members, services and their order, from the catalog. */
 export async function loadPlan(projectId: string): Promise<ProvisioningPlan> {
@@ -81,12 +73,7 @@ export async function loadMemberFacts(userIds: string[]): Promise<MemberFacts[]>
   return rows.map((r) => ({ id: r.user_id, accepted_terms: r.versions }));
 }
 
-/** Checkpoint: dashr/membership/provision. OPA unavailable → thrown → retried. */
-export async function checkMemberEligibility(projectId: string, users: MemberFacts[]): Promise<EligibilityDecision> {
-  const decision = await evaluate<EligibilityDecision>("dashr/membership/provision/decision", {
-    version: 1,
-    project: { id: projectId },
-    users,
-  });
-  return { eligible: decision.eligible ?? [], blocked: decision.blocked ?? {} };
+/** Checkpoint: who may be provisioned now (lib/rules.ts). */
+export async function checkMemberEligibility(_projectId: string, users: MemberFacts[]): Promise<EligibilityDecision> {
+  return memberProvisionDecision(users);
 }

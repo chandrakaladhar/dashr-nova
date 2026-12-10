@@ -18,7 +18,7 @@ If the configuration is invalid at startup, the system shall exit immediately wi
 - **Then** it exits, naming DATABASE_URL
 
 ### REQ-OPS-002: Liveness never depends on other services
-When asked for liveness, the system shall answer 200 while the process runs, regardless of the database, Temporal or OPA.
+When asked for liveness, the system shall answer 200 while the process runs, regardless of the database or Temporal.
 
 #### Scenario: database down
 - **Given** the database is unreachable
@@ -26,15 +26,15 @@ When asked for liveness, the system shall answer 200 while the process runs, reg
 - **Then** the response is 200 `{ status: "ok" }`
 
 ### REQ-OPS-003: Readiness depends only on the database
-When asked for readiness, the system shall answer 200 if the database is reachable and 503 otherwise; Temporal and OPA outages shall not affect readiness.
+When asked for readiness, the system shall answer 200 if the database is reachable and 503 otherwise; Temporal outages shall not affect readiness.
 
-#### Scenario: OPA down, database up
-- **Given** OPA is unreachable and the database is reachable
+#### Scenario: Temporal down, database up
+- **Given** Temporal is unreachable and the database is reachable
 - **When** GET /api/ready
 - **Then** the response is 200
 
 ### REQ-OPS-004: Dependency status is reported
-When asked for dependency status, the system shall report each of database, Temporal and OPA as ok, disabled or unreachable, answering 503 if any enabled dependency is unreachable.
+When asked for dependency status, the system shall report each of database and Temporal as ok, disabled or unreachable, answering 503 if any enabled dependency is unreachable.
 
 #### Scenario: Temporal unreachable
 - **Given** Temporal is enabled but unreachable
