@@ -1,5 +1,5 @@
 import { getConfig } from "./config";
-import { isAllowed } from "./opa";
+import { isAllowed } from "./rules";
 
 export interface User {
   id: string;
@@ -38,13 +38,12 @@ export function devUser(roles: string | null | undefined, id?: string | null): U
 }
 
 /**
- * Ask OPA whether `user` may perform `action` on `resource`.
+ * Whether `user` may perform `action` on `resource` (lib/rules.ts).
  * Returns a 401/403 Response to send back, or null when the request may proceed.
- * OPA errors deny (isAllowed fails closed).
  */
 export async function authorize(user: User | null, action: string, resource: string): Promise<Response | null> {
   if (!user) return Response.json({ error: "unauthenticated" }, { status: 401 });
-  const allowed = await isAllowed({ user: { id: user.id, roles: user.roles }, action, resource });
+  const allowed = isAllowed(user, action, resource);
   if (!allowed) return Response.json({ error: "forbidden", action, resource }, { status: 403 });
   return null;
 }

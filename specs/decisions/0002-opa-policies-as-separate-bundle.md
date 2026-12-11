@@ -1,6 +1,6 @@
 # 0002: Policies live in dashr-nova-policies and ship as an OPA bundle
 
-- **Status:** Accepted
+- **Status:** Superseded (2026-12-10)
 - **Date:** 2026-10-15
 
 ## Context
@@ -23,3 +23,6 @@ OCI bundle to GHCR. The platform OPA polls for it: local clusters follow
 - Rules in the app repo: couples policy releases to app releases.
 - Rules compiled to Wasm inside the app: same coupling, loses central decision logs.
 - GitHub Releases as the bundle host: needs public repos or API asset lookups.
+
+## Superseded 2026-12-10
+OPA and dashr-nova-policies were dropped as overkill. The same rules, with the same rule IDs, are plain functions in `src/lib/rules.ts` (constitution IV).

@@ -1,8 +1,8 @@
 import { checkDatabaseOnly } from "@/lib/dependencies";
 
 // Readiness: receive traffic only when the database is reachable.
-// Temporal and OPA are reported by /api/dependencies but don't gate traffic,
-// so a policy or workflow outage degrades features rather than the whole app.
+// Temporal is reported by /api/dependencies but doesn't gate traffic, so a
+// workflow outage degrades features rather than the whole app.
 export const dynamic = "force-dynamic";
 
 export async function GET() {

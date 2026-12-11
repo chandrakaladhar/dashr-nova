@@ -8,7 +8,6 @@ Deploys the DASHR Nova research dashboard (Next.js).
 |---|---|---|---|
 | PostgreSQL | Yes | `database.existingSecret` + `database.existingSecretKey` (recommended), or `database.url` | `DATABASE_URL` |
 | Temporal | When `temporal.enabled` (default true) | `temporal.address` (`host:port`), `temporal.namespace` | `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE` |
-| OPA | When `opa.enabled` (default true) | `opa.url`, `opa.policyPath` | `OPA_URL`, `OPA_POLICY_PATH` |
 
 The chart does not install any of these. If a required one is not
 configured, `helm install` stops with a message naming the value to set.
@@ -22,8 +21,8 @@ chart 1.x no longer creates `default`; the DASHR platform creates it through
 `server.config.namespaces`. Check with
 `temporal operator namespace list --address <temporal.address>`.
 
-**OPA.** The app queries `POST <opa.url>/v1/data/<opa.policyPath>` with
-`{"input": {...}}` and treats anything other than `result: true` as deny.
+Authorization and business rules are decided in the app (`src/lib/rules.ts`);
+there is no policy service to configure (removed in chart 2.0.0).
 
 Examples: `examples/values-minimal.yaml` (trial, everything inline),
 `examples/values-existing-secrets.yaml` (recommended), and
@@ -47,9 +46,6 @@ is not on the node yet (see `scripts/build-local.sh` in the app repo).
 | `temporal.enabled` | `true` | Use Temporal |
 | `temporal.address` | `""` | Temporal frontend, `host:port` |
 | `temporal.namespace` | `default` | Temporal namespace |
-| `opa.enabled` | `true` | Use OPA |
-| `opa.url` | `""` | OPA REST API base URL |
-| `opa.policyPath` | `dashr/authz/allow` | Decision path |
 | `image.repository` | `registry.local/dashr/dashr-nova` | Image repository |
 | `image.tag` | `""` | Image tag (required) |
 | `image.digest` | `""` | Optional `sha256:` digest |

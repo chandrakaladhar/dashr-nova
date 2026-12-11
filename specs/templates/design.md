@@ -8,7 +8,7 @@ welcome (Mermaid renders on GitHub).
 | Principle | How this design satisfies it (or "n/a") |
 |---|---|
 | III Domain layer | |
-| IV OPA, fail closed | |
+| IV Rules in one place, deny by default | |
 | VI Long work is a workflow | |
 | VIII Orchestrator writes state | |
 | IX Idempotent | |

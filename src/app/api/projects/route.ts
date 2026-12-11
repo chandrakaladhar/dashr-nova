@@ -3,7 +3,7 @@ import { errorResponse, Unauthenticated } from "@/lib/errors";
 import { createProject } from "@/lib/projects";
 
 // Thin adapter: build the context, call the domain function, translate the
-// result. The pipeline itself (validation, OPA, transaction, workflow start)
+// result. The pipeline itself (validation, rules, transaction, workflow start)
 // is in lib/projects.ts, shared with any page or server action.
 export const dynamic = "force-dynamic";
 

@@ -1,15 +1,15 @@
 import { z } from "zod";
-import { policyContext, type RequestContext } from "./context";
+import type { RequestContext } from "./context";
 import { getPool } from "./db";
-import { Conflict, Forbidden, InvalidRequest, isUniqueViolation, NotFound, PolicyViolation, type Violation } from "./errors";
+import { Conflict, Forbidden, InvalidRequest, isUniqueViolation, NotFound, PolicyViolation } from "./errors";
 import { dispatch, enqueue } from "./outbox";
-import { evaluate } from "./policy";
+import { isAllowed, projectCreateDecision } from "./rules";
 import { missingDependencies, SERVICE_NAMES, type ServiceName } from "./provisioning/catalog";
 import type { MemberStatus, ProjectStatus, ServiceStatus, StepStatus } from "./temporal/shared";
 
 // --- request shape (step 2) -------------------------------------------------
-// Only shape and data-integrity rules here. Business policy (ethics approval,
-// member limits, who may create projects) is decided by OPA.
+// Only shape and data-integrity rules here. Business rules (ethics approval,
+// member limits, who may create projects) are in lib/rules.ts.
 
 export const CreateProjectRequest = z.object({
   name: z.string().trim().min(3).max(120),
@@ -27,12 +27,6 @@ export const CreateProjectRequest = z.object({
 });
 export type CreateProjectRequest = z.infer<typeof CreateProjectRequest>;
 
-interface ProjectCreateDecision {
-  allow: boolean;
-  authorized: boolean;
-  violations: Violation[];
-}
-
 export interface CreatedProject {
   id: string;
   status: ProjectStatus;
@@ -43,12 +37,12 @@ export interface CreatedProject {
  * Every entry point (API route, server action) calls this, so all get the
  * same pipeline:
  *
- *   2 shape  →  3 facts  →  4 OPA  →  5 state checks  →  6 transaction  →  7 side effects
+ *   2 shape  →  3 facts  →  4 rules  →  5 state checks  →  6 transaction  →  7 side effects
  *
  * Step 1 (who is calling) happened when the caller built `ctx`.
  */
 export async function createProject(ctx: RequestContext, body: unknown): Promise<CreatedProject> {
-  // 2. Shape. OPA only ever sees well-formed input.
+  // 2. Shape. The rules only ever see well-formed input.
   const parsed = CreateProjectRequest.safeParse(body);
   if (!parsed.success) throw new InvalidRequest(parsed.error.flatten());
   const request = parsed.data;
@@ -61,24 +55,15 @@ export async function createProject(ctx: RequestContext, body: unknown): Promise
   //    projects load the record here (404 if missing) and pass its attributes.
 
   // 4. Authorization and business policy, one decision.
-  const decision = await evaluate<ProjectCreateDecision>("dashr/project/create/decision", {
-    version: 1,
-    user: { id: ctx.user.id, roles: ctx.user.roles },
-    action: "create",
-    resource: {
-      type: "project",
-      name: request.name,
-      data_classification: request.dataClassification,
-      ethics_approval_id: request.ethicsApprovalId ?? null,
-      members: request.members.map((m) => ({ user_id: m.userId, role: m.role })),
-      services: request.services,
-    },
-    context: policyContext(ctx),
+  const decision = projectCreateDecision(ctx.user, {
+    dataClassification: request.dataClassification,
+    ethicsApprovalId: request.ethicsApprovalId ?? null,
+    members: request.members,
   });
   if (!decision.authorized) throw new Forbidden();
   if (!decision.allow) throw new PolicyViolation(decision.violations);
 
-  // 5. Checks on existing data, only after OPA (so unauthorized callers can't
+  // 5. Checks on existing data, only after the rules (so unauthorized callers can't
   //    probe which names exist). A friendly message; step 6 is the guarantee.
   const pool = getPool();
   const taken = await pool.query("select 1 from projects where lower(name) = lower($1)", [request.name]);
@@ -142,13 +127,7 @@ export interface ProjectDetail extends ProjectSummary {
 }
 
 async function authorizeRead(ctx: RequestContext, resource: Record<string, unknown>): Promise<void> {
-  const allowed = await evaluate<boolean>("dashr/authz/allow", {
-    user: { id: ctx.user.id, roles: ctx.user.roles },
-    action: "read",
-    resource: { type: "project", ...resource },
-    context: policyContext(ctx),
-  });
-  if (!allowed) throw new Forbidden();
+  if (!isAllowed(ctx.user, "read", { type: "project", ...resource })) throw new Forbidden();
 }
 
 /** All projects. TODO: filter to the projects this user may see, once that rule exists. */

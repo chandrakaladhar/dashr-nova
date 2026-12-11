@@ -10,5 +10,5 @@ const tone: Record<string, string> = {
 };
 
 export function StatusBadge({ status }: { status: string }) {
-  return <span className={`badge ${tone[status] ?? "idle"}`}>{status.replace("_", " ")}</span>;
+  return <span className={`badge ${tone[status] ?? "idle"}`}>{status.replaceAll("_", " ")}</span>;
 }

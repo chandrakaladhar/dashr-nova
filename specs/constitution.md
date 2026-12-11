@@ -19,19 +19,19 @@ Pages, server actions, API routes and workflow activities call the same domain
 functions in `src/lib/`. Validation and authorization live there, never only in
 an entry point.
 
-## IV. Authorization is decided by OPA and fails closed
-The application asks; OPA decides. A missing, undefined or failed decision is
-a denial (or a retry in a workflow), never an allow. Business policy (who may,
-what is allowed) lives in dashr-nova-policies, not in application code.
+## IV. Authorization is decided in one place and denies by default
+Who may do what, and what is allowed, is decided by pure functions in
+`src/lib/rules.ts`. Anything a rule doesn't allow is denied. (Until 2026-12-10
+this was OPA with the rules in dashr-nova-policies; dropped as overkill.)
 
 ## V. Each rule lives in exactly one place
 | Kind | Home |
 |---|---|
 | Data integrity (always true) | Domain code, backed by database constraints |
-| Business policy (allow / violations) | OPA |
-| Policy parameters (limits, versions) | OPA bundle data |
+| Business policy (allow / violations) | `src/lib/rules.ts` |
+| Policy parameters (limits, versions) | Constants in `src/lib/rules.ts` |
 | Process (order, waiting, retries) | Temporal workflows |
-| Calculations | Domain code; OPA receives results as facts |
+| Calculations | Domain code; the rules receive results as facts |
 
 ## VI. Requests are fast; long work is a workflow
 A request validates, decides, records and returns. Anything that can take
@@ -40,7 +40,7 @@ started after commit (transactional outbox). Users see progress from the
 database, not by waiting.
 
 ## VII. The request pipeline has a fixed order
-Authenticate → validate shape → load facts → OPA → state checks → one
+Authenticate → validate shape → load facts → rules → state checks → one
 transaction → side effects after commit. Checks that reveal data run only
 after authorization.
 

@@ -5,7 +5,7 @@ import { z } from "zod";
 // environment. Never use NEXT_PUBLIC_* for endpoints: those are baked into
 // the browser bundle at build time.
 //
-// The Helm chart maps its values (database, temporal, opa) onto these names.
+// The Helm chart maps its values (database, temporal) onto these names.
 
 const flag = z.enum(["true", "false"]).default("true").transform((v) => v === "true");
 
@@ -27,9 +27,6 @@ const schema = z
     TEMPORAL_ADDRESS: z.string().optional(),
     TEMPORAL_NAMESPACE: z.string().default("default"),
 
-    OPA_ENABLED: flag,
-    OPA_URL: z.string().url().optional(),
-    OPA_POLICY_PATH: z.string().default("dashr/authz/allow"),
   })
   .superRefine((c, ctx) => {
     if (c.TEMPORAL_ENABLED && !c.TEMPORAL_ADDRESS) {
@@ -37,9 +34,6 @@ const schema = z
     }
     if (c.TEMPORAL_ADDRESS && !/^[^:]+:\d+$/.test(c.TEMPORAL_ADDRESS)) {
       ctx.addIssue({ code: "custom", path: ["TEMPORAL_ADDRESS"], message: "must be host:port" });
-    }
-    if (c.OPA_ENABLED && !c.OPA_URL) {
-      ctx.addIssue({ code: "custom", path: ["OPA_URL"], message: "required when OPA_ENABLED=true (chart: opa.url)" });
     }
   });
 

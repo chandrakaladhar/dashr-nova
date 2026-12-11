@@ -8,7 +8,6 @@ export interface DependencyReport {
   ok: boolean;
   database: DependencyStatus;
   temporal: DependencyStatus;
-  opa: DependencyStatus;
 }
 
 async function checkDatabase(): Promise<DependencyStatus> {
@@ -38,21 +37,10 @@ function checkTemporal(): Promise<DependencyStatus> {
   });
 }
 
-async function checkOpa(): Promise<DependencyStatus> {
-  const { OPA_ENABLED, OPA_URL } = getConfig();
-  if (!OPA_ENABLED || !OPA_URL) return "disabled";
-  try {
-    const res = await fetch(`${OPA_URL}/health`, { signal: AbortSignal.timeout(2_000), cache: "no-store" });
-    return res.ok ? "ok" : "unreachable";
-  } catch {
-    return "unreachable";
-  }
-}
-
 export async function checkDependencies(): Promise<DependencyReport> {
-  const [database, temporal, opa] = await Promise.all([checkDatabase(), checkTemporal(), checkOpa()]);
-  const ok = [database, temporal, opa].every((s) => s !== "unreachable");
-  return { ok, database, temporal, opa };
+  const [database, temporal] = await Promise.all([checkDatabase(), checkTemporal()]);
+  const ok = [database, temporal].every((s) => s !== "unreachable");
+  return { ok, database, temporal };
 }
 
 export async function checkDatabaseOnly(): Promise<DependencyStatus> {

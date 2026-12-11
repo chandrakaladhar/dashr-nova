@@ -88,13 +88,8 @@ When a project has been accepted, the system shall start its provisioning, and s
 - **When** one minute has passed
 - **Then** its provisioning has started
 
-### REQ-PRJ-009: No decision means no project
-If the policy service cannot be reached or gives no decision, the system shall reject the request with 503 and record nothing.
-
-#### Scenario: OPA down
-- **Given** the policy service is unreachable
-- **When** a valid project is submitted
-- **Then** the response is 503 `unavailable` and no project exists
+### ~~REQ-PRJ-009: No decision means no project~~
+Removed 2026-12-10: there is no policy service to be unavailable; the rules run in the app (constitution IV).
 
 ### REQ-PRJ-010: Creating a project from the web
 When a signed-in user creates a project from the web form, the system shall make them its lead, apply the same checks as the API, show any errors (including each violated rule code) on the form, and on success open the project's page.

@@ -24,6 +24,19 @@ differently. Access groups are a prerequisite for every service.
 - Contracts cross languages by name and JSON; changes are additive (constitution X).
 - A new service needs a provisioner and a catalog entry, not workflow changes.
 
+## Update 2026-12-10: no project-entitlement provisioner
+
+The Research Services portal (base-next-js) now does the entitlement work
+itself: each service role's group name pattern names the groups, its role map
+and Access section decide who is in them, and its set-up hands each service its
+groups and GIDs. `adgroup-provisioner` was rebuilt as the portal's directory
+writer, serving the portal's activities on its directory queue (the portal's
+ADR 0068), and the old `adgroup.ensureGroups` / `adgroup.deleteGroups`
+contract is gone. `project-entitlement-provisioner` is retired. When this
+design moves to dashr-nova, take the portal's model rather than reviving it.
+Still to design in the portal: deleting a project's groups when its services
+are retired (the portal's docs/open-items.md).
+
 ## Alternatives
 - One worker for everything: shared credentials and releases across teams.
 - Provisioners writing their own status to the database: many writers, no single owner of project state.
